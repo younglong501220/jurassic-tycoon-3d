@@ -23,6 +23,7 @@ import {
   MIN_DAY_CYCLE_SECONDS,
 } from '../game/config';
 import { DayPhase, GameSnapshot, TimeMode, WeatherMode, WeatherType } from '../game/types';
+import { MusicControl } from './MusicControl';
 
 interface TopHudProps {
   snapshot: GameSnapshot;
@@ -383,6 +384,9 @@ export const TopHud: React.FC<TopHudProps> = ({
           <RotateCcw className="w-3.5 h-3.5" />
           <span className="hidden md:inline">重置視角</span>
         </button>
+
+        {/* 背景音樂：開關、西式／中式切換、音量 */}
+        <MusicControl />
 
         {/* Mute Toggle + Adjustable Sound Volume Slider */}
         <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/10 border border-white/20 shrink-0">
