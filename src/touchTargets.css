@@ -1,0 +1,24 @@
+/* 手機觸控目標放大：觸控裝置上，可點擊元素至少 44×44px（Apple HIG / WCAG 2.5.5 建議） */
+@media (pointer: coarse) {
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="switch"],
+  select,
+  summary,
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"] {
+    min-width: 44px;
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    min-width: 24px;
+    min-height: 24px;
+  }
+  input[type="range"] {
+    min-height: 44px;
+  }
+}
