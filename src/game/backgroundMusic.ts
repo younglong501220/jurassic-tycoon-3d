@@ -16,6 +16,26 @@ export interface MusicState {
   playing: boolean;
 }
 
+// 手機（特別是 iPhone／iPad 的 Safari）只有在手指「放開」時才算玩家同意出聲，
+// 只聽 pointerdown（手指剛按下）會一直被拒絕，所以改成同時聽放開、點擊和按鍵。
+const GESTURE_EVENTS = ['pointerup', 'touchend', 'click', 'keydown'] as const;
+function onNextGesture(fn: () => void) {
+  const handler = () => {
+    GESTURE_EVENTS.forEach((ev) => window.removeEventListener(ev, handler, true));
+    fn();
+  };
+  GESTURE_EVENTS.forEach((ev) => window.addEventListener(ev, handler, true));
+}
+// iPhone 側邊的靜音開關會讓 Web Audio 沒有聲音；宣告這是「播放音樂」，靜音開關打開時也照常播放（Safari 16.4 起支援）
+function preferPlaybackSession() {
+  try {
+    const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+    if (s) s.type = 'playback';
+  } catch {
+    /* 不支援就略過 */
+  }
+}
+
 const STORAGE_KEY = 'jurassic-tycoon-3d:bgm';
 const DEFAULT_STATE: MusicState = { track: 'western', muted: false, volume: 45, playing: false };
 const FADE_MS = 600;
@@ -49,15 +69,12 @@ class BackgroundMusic {
 
   constructor() {
     if (typeof window === 'undefined') return;
-    const unlock = () => {
+    preferPlaybackSession();
+    onNextGesture(() => {
       if (this.unlocked) return;
       this.unlocked = true;
-      window.removeEventListener('pointerdown', unlock, true);
-      window.removeEventListener('keydown', unlock, true);
       this.sync();
-    };
-    window.addEventListener('pointerdown', unlock, true);
-    window.addEventListener('keydown', unlock, true);
+    });
     // 切到別的分頁或把 App 縮到背景時暫停，回來再繼續
     document.addEventListener('visibilitychange', () => {
       if (!this.audio) return;
@@ -184,12 +201,10 @@ class BackgroundMusic {
         () => {
           // 播放失敗（例如瀏覽器仍未允許），等下一次點擊再試
           this.unlocked = false;
-          const retry = () => {
-            window.removeEventListener('pointerdown', retry, true);
+          onNextGesture(() => {
             this.unlocked = true;
             this.sync();
-          };
-          window.addEventListener('pointerdown', retry, true);
+          });
         },
       );
     } else {
